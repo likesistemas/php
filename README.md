@@ -7,8 +7,8 @@
 > expostos; migre para uma versão suportada. APT dos builds 7.4/8.0 usa um snapshot
 > Debian histórico fixo, sem atualizações de segurança.
 
-Os builds suportados fixam os patches PHP oficiais `8.2.37`, `8.3.38`, `8.4.29`
-e `8.5.14` para incorporar as correções conhecidas dos advisories.
+Os builds suportados fixam os patches PHP oficiais `8.2.37`, `8.3.38`, `8.4.29`,
+`8.5.14` e `8.6.1` para incorporar as correções conhecidas dos advisories.
 
 O Dev Container habilita Docker-outside-of-Docker: montar o socket concede ao
 container acesso equivalente a administrador/root ao daemon e host Docker. Use-o
