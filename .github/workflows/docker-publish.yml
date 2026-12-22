@@ -15,7 +15,7 @@ jobs:
   test:
     strategy:
       matrix:
-        PHP: [74, 80, 81, 82, 83, 84, 85]
+        PHP: [74, 80, 81, 82, 83, 84, 85, 86]
     runs-on: ubuntu-latest
 
     steps:
@@ -33,6 +33,7 @@ jobs:
           ln -s www80 www83
           ln -s www80 www84
           ln -s www80 www85
+          ln -s www80 www86
 
       - name: Build PHP Image
         env:
@@ -228,7 +229,7 @@ jobs:
           file: ./Dockerfile-80
           push: true
           build-args: |
-            PHP_VERSION=8.2.35-fpm
+            PHP_VERSION=8.2.37-fpm
           tags: |
             likesistemas/php:82
             likesistemas/php:8.2
@@ -243,7 +244,7 @@ jobs:
           file: ./Dockerfile-80
           push: true
           build-args: |
-            PHP_VERSION=8.3.36-fpm
+            PHP_VERSION=8.3.38-fpm
           tags: |
             likesistemas/php:83
             likesistemas/php:8.3
@@ -258,7 +259,7 @@ jobs:
           file: ./Dockerfile-80
           push: true
           build-args: |
-            PHP_VERSION=8.4.27-fpm
+            PHP_VERSION=8.4.29-fpm
           tags: |
             likesistemas/php:84
             likesistemas/php:8.4
@@ -273,9 +274,24 @@ jobs:
           file: ./Dockerfile-80
           push: true
           build-args: |
-            PHP_VERSION=8.5.12-fpm
+            PHP_VERSION=8.5.14-fpm
           tags: |
             likesistemas/php:85
             likesistemas/php:8.5
           # ghcr.io/likesistemas/php:85
           # ghcr.io/likesistemas/php:8.5
+
+      - name: PHP 8.6 -> Build and push
+        continue-on-error: true
+        uses: docker/build-push-action@v2
+        with:
+          context: .
+          file: ./Dockerfile-80
+          push: true
+          build-args: |
+            PHP_VERSION=8.6.1-fpm
+          tags: |
+            likesistemas/php:86
+            likesistemas/php:8.6
+          # ghcr.io/likesistemas/php:86
+          # ghcr.io/likesistemas/php:8.6

@@ -36,6 +36,11 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg
 
 RUN docker-php-ext-install pdo_mysql zip gd intl bcmath sockets iconv mysqli soap
 
+RUN if ! php -m | grep -qi '^mbstring$'; then \
+        apt-get update && apt-get install -y libonig-dev \
+        && docker-php-ext-install mbstring; \
+    fi
+
 # PHP VARIABLES
 ENV PHP_GLOBAL_PATH="/usr/local/etc/php/"
 ENV PHP_GLOBAL_CONFIG_PATH="${PHP_GLOBAL_PATH}conf.d/"
@@ -59,17 +64,20 @@ ENV PHP_PM_PROCESS_IDLE_TIMEOUT=300
 ENV COMPOSER_INSTALL_PARAMS="-a --no-dev"
 ENV CLI=false
 
+COPY sh/install-pecl-ext /usr/local/bin/install-pecl-ext
+RUN chmod +x /usr/local/bin/install-pecl-ext
+
 # INSTALANDO MEMCACHED
-RUN apt-get update && apt-get install -y libmemcached-dev \
- && pecl install memcached \
+RUN apt-get update && apt-get install -y libmemcached-dev libsasl2-dev \
+ && install-pecl-ext memcached "--enable-memcached-sasl=yes --enable-memcached-session=yes" "https://github.com/php-memcached-dev/php-memcached/archive/f9c47538335df2040a0c2fc2a838ca65e59084fa.tar.gz" \
  && docker-php-ext-enable memcached
 
 # INSTALANDO REDIS
-RUN pecl install redis \
+RUN install-pecl-ext redis \
  && docker-php-ext-enable redis
 
 # CONFIGURANDO TIMEZONE
-RUN pecl install timezonedb \
+RUN install-pecl-ext timezonedb \
  && echo "extension=timezonedb.so" > ${PHP_GLOBAL_CONFIG_PATH}00_timezone.ini
 
 # CONFIGURAÇÃO PHP
@@ -79,7 +87,7 @@ RUN ln -s "${PHP_GLOBAL_PATH}php.ini-production" "${PHP_GLOBAL_PATH}php.ini" \
  && chown -Rf www-data:www-data ${PHP_CONFIG_PATH}
 
 # INSTALANDO APCU
-RUN pecl install apcu \
+RUN install-pecl-ext apcu \
  && docker-php-ext-enable apcu
 
 # HABILITANDO OPCACHE
@@ -116,6 +124,7 @@ ENV IONCUBE_EXT_FOLDER=no-debug-non-zts-20180731
 COPY sh/ /usr/local/bin/
 RUN chmod +x /usr/local/bin/install-composer \
  && chmod +x /usr/local/bin/install-ioncube \
+ && chmod +x /usr/local/bin/install-pecl-ext \
  && chmod +x /usr/local/bin/install-xdebug \
  && chmod +x /usr/local/bin/configure-php \
  && chmod +x /usr/local/bin/fpm-status \

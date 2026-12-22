@@ -1,7 +1,21 @@
 #!/bin/bash
-pecl install $XDEBUG_PACKAGE
+set -e
+
+if command -v pecl >/dev/null 2>&1; then
+    pecl install "$XDEBUG_PACKAGE"
+else
+    if [ -n "${XDEBUG_URL:-}" ]; then
+        install-pecl-ext "$XDEBUG_PACKAGE" "" "$XDEBUG_URL"
+    else
+        if ! install-pecl-ext "$XDEBUG_PACKAGE"; then
+            echo "Error: 'pecl' is not available on this PHP image and installing '${XDEBUG_PACKAGE}' from PECL failed (Xdebug stable 3.5.x supports up to PHP 8.5). Set XDEBUG_URL to a PHP 8.6-compatible source archive if needed." >&2
+            exit 1
+        fi
+    fi
+fi
+
 docker-php-ext-enable xdebug
-rm ${CONFIG_GLOBAL_XDEBUG}
-touch ${CONFIG_XDEBUG}
-chown www-data:www-data ${CONFIG_XDEBUG}
-ln -s ${CONFIG_XDEBUG} ${CONFIG_GLOBAL_XDEBUG}
+rm -f "${CONFIG_GLOBAL_XDEBUG}"
+touch "${CONFIG_XDEBUG}"
+chown www-data:www-data "${CONFIG_XDEBUG}"
+ln -sf "${CONFIG_XDEBUG}" "${CONFIG_GLOBAL_XDEBUG}"

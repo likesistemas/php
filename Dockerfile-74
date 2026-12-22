@@ -3,11 +3,18 @@ FROM php:${PHP_VERSION}
 
 # PHP 7.4's Debian Bullseye base is EOL. Use a fixed historical snapshot;
 # it makes builds reproducible but intentionally does not provide security updates.
-RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/* \
+RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources \
  && printf '%s\n' \
-    'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20240311T000000Z bullseye main' \
-    'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian-security/20240311T000000Z bullseye-security main' \
-    > /etc/apt/sources.list
+    'deb http://archive.debian.org/debian bullseye main contrib non-free' \
+    'deb http://archive.debian.org/debian-security bullseye-security main contrib non-free' \
+    > /etc/apt/sources.list \
+ && printf '%s\n' \
+    'Acquire::Check-Valid-Until "false";' \
+    'Acquire::Retries "3";' \
+    > /etc/apt/apt.conf.d/99debian-archive \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 
 RUN apt-get update && apt-get install -y \
     zlib1g-dev \

@@ -1,0 +1,22 @@
+#!/bin/bash
+set -e
+
+PKG="$1"
+CONFIGURE_FLAGS="${2:-}"
+FALLBACK_URL="${3:-https://pecl.php.net/get/${PKG}}"
+
+if command -v pecl >/dev/null 2>&1; then
+    pecl install "${PKG}"
+    exit 0
+fi
+
+BUILD_DIR="$(mktemp -d)"
+trap 'rm -rf "${BUILD_DIR}"' EXIT
+
+curl -fsSL "${FALLBACK_URL}" | tar -xzf - -C "${BUILD_DIR}" --strip-components=1
+cd "${BUILD_DIR}"
+phpize
+# shellcheck disable=SC2086
+./configure ${CONFIGURE_FLAGS}
+make -j"$(nproc)"
+make install
